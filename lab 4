@@ -1,0 +1,86 @@
+-- zadanie 1
+
+-- 		podpunkt 1
+alter table `zadanie` drop constraint `fk_pracownik` ,drop column `pracownik`;
+alter table `projekt` drop constraint `fk_pracownik`, drop column `menedzer_projektu`;
+
+-- 		podpunkt 2
+alter table `pracownik` drop column `id_pracownika`;
+
+
+
+-- 		podpunkt 3
+alter table `pracownik` add column `id_pracownika` int primary key auto_increment;
+
+alter table `zadanie` add column `pracownik` int, add constraint `fk_pracownik` foreign key (`pracownik`) references pracownik(`id_pracownika`) on delete set null;
+alter table `projekt` add column `menedzer_projektu` int, add constraint `fk_pracownik` foreign key (`menedzer_projektu`) references pracownik(`id_pracownika`);
+
+-- zadanie 2 
+
+
+
+-- 		podpunkt 1 
+alter table `zadanie` add column `godziny_szacowane` int default 8;
+
+-- 		podpunkt 2
+update `zadanie`
+set `godziny_szacowane` = 
+case
+	when `id_zadania` = 1 then 2
+	when `id_zadania` = 2 then 8
+	when `id_zadania` = 3 then 12
+	else 8
+end;
+
+-- 		podpunkt 3
+alter table `zadanie` alter column `godziny_szacowane` set default 6;
+
+-- 		podpunkt 4
+insert into `zadanie` (
+`nazwa_zadania`,
+`opis`,
+`pracownik`
+)values
+('zadanie x', 'nowe zadanie', (select `id_pracownika` from `pracownik` where `id_pracownika` = 2));
+
+
+-- zadanie 3
+
+-- 		podpunkt 1 
+alter table `projekt` add column `opis_kratki` varchar(50);
+
+
+-- 		podpunkt 2
+alter table `projekt` modify column `opis_kratki` varchar(200);
+
+-- 		podpunkt 3
+update `projekt`
+set `opis_kratki` = case
+	when `id_projektu` = 1 then "MVP"
+    when `id_projektu` = 2 then "pilne wdrozenie" 
+end;
+
+-- 		podpunkt 4
+alter table `projekt` drop column `opis_kratki`;
+
+
+-- zadanie 4
+
+
+-- 		podpunkt 1
+alter table `zadanie` drop constraint `fk_projekt`;
+
+-- 		podpunkt 2
+alter table `zadanie` add constraint `fk_projekt` foreign key (`projekt`) references projekt(`id_projektu`) on delete set null;
+
+-- 		podpunkt 3
+delete from `projekt` where `id_projektu` = 1;
+
+-- 		podpunkt 4
+select * from `zadania`;
+
+
+
+
+
+
