@@ -1,0 +1,75 @@
+-- zadanie 1
+select * from `klient`;
+select * from `order`;
+select * from `employee`;
+
+-- 		podpunkt 1
+create table `klient` as select * from `company_2025`.`CLIENT`;
+create table `order` as select * from `company_2025`.`ORDER`;
+create table `employee` as select * from `company_2025`.`EMPLOYEE`;
+
+-- 		podpunkt 2
+select * from `order`;
+
+-- 		podpunkt 3
+select * from `order` where `ORDER_STATUS` = 5;
+
+-- 		podpunkt 4
+select `ORDER_ID`, `ORDER_STATUS` from `order` where `CLIENT_ID` between 1 and 5;
+
+
+
+
+-- zadanie 2
+
+
+-- 		podpunkt 1
+select * from `employee` where `FIRST_NAME` = "Agnieszka" and `pensja` = 3900;
+
+-- 		podpunkt 2
+select * from `employee` where `pensja` between 5000 and 7000;
+
+-- 		podpunkt 3
+select * from `klient` where `SHORT_NAME` like "%eco%" and `IS_COMPANY` = 1;
+
+
+
+
+-- zadanie 3
+
+-- 		podpunkt 1
+select * from `order` where MONTH(`ORDER_DATE`) in (6, 7);
+
+-- 		podpunkt 2
+select * from `klient` where `TAX_IDENTIFIER` is not null order by `SHORT_NAME`;
+
+-- 		podpunkt 3
+select * from `employee` order by `BIRTH_DATE` asc limit 5;
+
+
+
+-- zadanie 4
+
+-- 		podpunkt 1
+select distinct `FIRST_NAME` from `employee` where 1;
+
+-- 		podpunkt 2
+select concat(`FIRST_NAME`, ' - ', `LAST_NAME`) as `pracownik` from `employee` where `LAST_NAME` like 'Ko%';
+
+-- 		podpunkt 3
+select `LAST_NAME`, `pensja` from `employee` where year(`DATE_OF_EMPLOYMENT`) between 2010 and 2014;
+
+
+
+
+-- zadanie 5
+
+
+-- 		podpunkt 1
+select `pensja`, cast(`pensja`*0.75 as decimal(10, 2)) as `pensja netto`, cast(`pensja`*0.25 as decimal(10, 2)) as `kwota podatku` from `employee`;
+
+-- 		podpunkt 2
+select * from `klient` where `TAX_IDENTIFIER` is null;
+
+-- 		podpunkt 3
+select `SHORT_NAME` from `klient` where `FULL_NAME` like 'K%' or `FULL_NAME` like '%ski' order by `SHORT_NAME` desc;
