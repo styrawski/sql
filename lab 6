@@ -1,0 +1,113 @@
+-- zadanie 1
+select * from `klient`;
+select * from `order`;
+select * from `employee`;
+select * from `department`;
+select * from `job`;
+
+-- 		podpunkt 1
+select cast(avg(`pensja`) as decimal(10, 2)) as `srednia pensja` from `employee`;
+
+-- 		podpunkt 2
+select cast(avg(`pensja`) as decimal(10, 2)) as `srednia pensja`, count(`JOB_POSITION_ID`) as `liczba pracownikow na stanowisku` from `employee` group by `JOB_POSITION_ID`;
+
+-- 		podpunkt 3
+select 2026 - round(avg(year(`BIRTH_DATE`))) as wiek from `employee` group by `DEPARTMENT_ID`;
+
+
+
+-- zadanie 2
+
+-- 		podpunkt 1
+select sum(`pensja`) as `suma pensji` from `employee` group by `DEPARTMENT_ID` order by sum(`pensja`) desc;
+
+-- 		podpunkt 2
+select cast(avg(`pensja`) as decimal(10, 2)) as `srednia pensji` from `employee` group by `JOB_POSITION_ID` having count(*) >= 3 and avg(`pensja`) > 3000;
+
+-- 		podpunkt 3
+select count(distinct `pensja`) as `liczba pensji` from `employee` group by `DEPARTMENT_ID` having count(*) > 4 order by `liczba pensji` asc;
+
+
+
+-- zadanie 3
+
+-- 		podpunkt 1
+create table `department` as select * from `company_2025`.`DEPARTMENT`;
+create table `job` as select * from `company_2025`.`JOB_POSITION`;
+
+-- 		podpunkt 2
+select `d`.`DEPARTMENT_NAME` as `departament`, count(`e`.`EMPLOYEE_NAME`) as `liczba pracownikow` from `department` `d` left join `employee` `e` on `d`.`DEPARTMENT_ID` = `e`.`DEPARTMENT_ID` group by `d`.`DEPARTMENT_NAME`;
+
+-- 		podpunkt 3
+select `d`.`DEPARTMENT_NAME` as `departament`, concat(`e`.`FIRST_NAME`, ' - ', `e`.`LAST_NAME`)  as `pracownik` from `department` `d` left join `employee` `e` on `d`.`DEPARTMENT_ID` = `e`.`DEPARTMENT_ID` order by `d`.`DEPARTMENT_NAME`;
+
+
+
+
+-- zadanie 4
+
+-- 		podpunkt 1
+select `LAST_NAME` as `nazwisko`, `POSITION_NAME` as `stanowisko` from `employee` natural join `job` where year(`BIRTH_DATE`) between '1990' and '1999';
+
+-- 		podpunkt 2
+select `FIRST_NAME` as `imie`, `LAST_NAME` as `nazwisko` from `employee` natural join `job` where `POSITION_NAME` = "Magazynier" order by year(`BIRTH_DATE`) desc limit 5;
+
+-- 		podpunkt 3
+select concat(`1`.`SHORT_NAME`, ' - ', `2`.`SHORT_NAME`) as `klienci` from `klient` `1` join `klient` `2` on `1`.`CLIENT_ID` = `2`.`CLIENT_ID` where `1`.`CLIENT_ID` != 5 and `2`.`CLIENT_ID` != 5;
+
+
+
+-- zadanie 5
+
+-- 		podpunkt 1
+select `j`.`POSITION_NAME` as `stanowisko`, cast(avg(`e`.`pensja`) as decimal(10, 2)) as `srednia pensja` from `job` `j` left join `employee` `e` on `j`.`JOB_POSITION_ID` = `e`.`JOB_POSITION_ID` left join `department` `d` on `d`.`DEPARTMENT_ID` = `e`.`DEPARTMENT_ID`  where `d`.`DEPARTMENT_NAME` not in ('IT', 'HR') group by `j`.`POSITION_NAME`;
+
+-- 		podpunkt 2
+
+select 
+`j`.	`POSITION_NAME` as `stanowisko`,
+'najmlodsza osoba' as `kategoria`,
+`e`.`FIRST_NAME` as `imie`,
+`e`.`LAST_NAME` as `nazwisko`,
+`e`.`BIRTH_DATE` as `data urodzenia`,
+`d`.`DEPARTMENT_NAME` as `departament`
+
+from `job` `j`
+
+join `employee` `e` on `j`.`JOB_POSITION_ID` = `e`.`JOB_POSITION_ID`
+left join `department` `d` on `e`.`DEPARTMENT_ID` = `d`.`DEPARTMENT_ID`
+
+where (`j`.`POSITION_NAME`, `e`.`BIRTH_DATE`) in
+
+(
+select
+`j`.`POSITION_NAME`,
+max(`e`.`BIRTH_DATE`)
+from `job` `j`
+join `employee` `e` on `j`.`JOB_POSITION_ID` = `e`.`JOB_POSITION_ID`
+group by `j`.`POSITION_NAME`
+) union
+
+select 
+`j`.	`POSITION_NAME` as `stanowisko`,
+'najstarsza osoba' as `kategoria`,
+`e`.`FIRST_NAME` as `imie`,
+`e`.`LAST_NAME` as `nazwisko`,
+`e`.`BIRTH_DATE` as `data urodzenia`,
+`d`.`DEPARTMENT_NAME` as `departament`
+
+from `job` `j`
+
+join `employee` `e` on `j`.`JOB_POSITION_ID` = `e`.`JOB_POSITION_ID`
+left join `department` `d` on `e`.`DEPARTMENT_ID` = `d`.`DEPARTMENT_ID`
+
+where (`j`.`POSITION_NAME`, `e`.`BIRTH_DATE`) in
+
+(
+select
+`j`.`POSITION_NAME`,
+min(`e`.`BIRTH_DATE`)
+from `job` `j`
+join `employee` `e` on `j`.`JOB_POSITION_ID` = `e`.`JOB_POSITION_ID`
+group by `j`.`POSITION_NAME`
+);
